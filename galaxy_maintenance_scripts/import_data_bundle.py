@@ -43,6 +43,9 @@ def run_import_data_bundle(uri: str, tool_data_path: str, data_table_config_path
         )
     else:
         with tempfile.NamedTemporaryFile(mode="wb") as fh, requests.get(uri, stream=True) as r:
+            # An error page (e.g. a proxy's 504) would otherwise be saved and
+            # fail later as "File must be valid zip or tar file".
+            r.raise_for_status()
             for chunk in r.iter_content(chunk_size=CHUNK_SIZE):
                 fh.write(chunk)
             fh.flush()
